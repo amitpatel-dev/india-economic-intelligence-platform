@@ -1,0 +1,29 @@
+# Virtual Environment
+.venv/
+
+# PyCharm
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment Variables
+.env
+
+# Logs
+logs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+#Power BI
+*.pbix
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Archive Data
+data/archive/
