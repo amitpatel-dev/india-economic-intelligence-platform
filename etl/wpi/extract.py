@@ -1,9 +1,11 @@
 from api.client import fetch_data
 
+from api.auth.datagov import get_auth
+
 
 def extract_data(resource_id):
     """
-    Extracts records from a Data.gov.in API resource.
+    Extracts records from an API resource.
 
     Args:
         resource_id (str): Dataset resource ID.
@@ -12,7 +14,13 @@ def extract_data(resource_id):
         list[dict]: Records extracted from the API response.
     """
 
-    response = fetch_data(resource_id)
+    auth_params, headers = get_auth()
+
+    response = fetch_data(
+        resource_id,
+        auth_params=auth_params,
+        headers=headers,
+    )
 
     data = response.json()
 

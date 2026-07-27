@@ -1,3 +1,6 @@
-from config.schemas import WPI_SCHEMA
+from etl.cpi.extract import extract
 
-print(WPI_SCHEMA)
+df = extract()
+
+print(df.head())
+print(df.shape)

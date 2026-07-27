@@ -10,18 +10,20 @@ Responsibilities:
 
 import requests
 from api import endpoints
-import config.config as config
+
 
 
 def fetch_data(
     resource_id,
     *,
+    auth_params=None,
+    headers=None,
     response_format="json",
-    limit=100,
+    limit=1000,
     offset=0,
 ):
     """
-    Sends an HTTP GET request to a Data.gov.in resource.
+    Sends an HTTP GET request to an API resource.
 
     Args:
         resource_id (str): Dataset resource ID.
@@ -35,18 +37,27 @@ def fetch_data(
 
     url = endpoints.BASE_URL + resource_id
 
+    if auth_params is None:
+       auth_params = {}
+
+    if headers is None:
+        headers = {}
+
     params = {
-        "api-key": config.API_KEY,
+        **auth_params,
         "format": response_format,
         "limit": limit,
         "offset": offset,
     }
 
+
     response = requests.get(
         url,
         params=params,
-        timeout=10,
+        headers=headers,
+        timeout=(10,60),
     )
+
 
     response.raise_for_status()
 
