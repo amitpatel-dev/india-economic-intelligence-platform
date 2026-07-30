@@ -1,5 +1,5 @@
 
-# 📈 🇮🇳 India Economic Intelligence Platform
+# 📈 🇮🇳 India Economic Intelligence Platform (v1.0)
 
 ![Project](https://img.shields.io/badge/Project-India%20Economic%20Intelligence%20Platform-0A66C2)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -159,3 +159,7 @@ India-Economic-Intelligence-Platform/
 - **Method:** Official Python package
 - **Purpose:** Analyze consumer inflation across states, sectors, divisions, groups,
     classes, and items.
+
+### Project is in progress... 
+### This is version v1.0 
+### Next Update Soon
