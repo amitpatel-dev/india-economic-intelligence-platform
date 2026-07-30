@@ -1,6 +1,6 @@
-from api.client import fetch_data
+from sources.datagov.wpi import fetch_data
 
-from api.auth.datagov import get_auth
+from sources.datagov.auth import get_auth
 
 
 def extract_data(resource_id):

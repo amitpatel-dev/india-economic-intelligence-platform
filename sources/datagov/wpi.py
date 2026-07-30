@@ -9,7 +9,7 @@ Responsibilities:
 """
 
 import requests
-from api import endpoints
+from sources.datagov import endpoints
 
 
 
@@ -62,4 +62,3 @@ def fetch_data(
     response.raise_for_status()
 
     return response
-
