@@ -78,4 +78,3 @@ def fetch_cpi_data(
         all_data,
         ignore_index=True
     )
-

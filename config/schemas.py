@@ -6,3 +6,5 @@ WPI_SCHEMA = {
     ]
 }
 
+if dataset == "RBI" and "indicator_code" in transformed_filters:
+    transformed_filters["sub_indicator_code"] = transformed_filters.pop("indicator_code")

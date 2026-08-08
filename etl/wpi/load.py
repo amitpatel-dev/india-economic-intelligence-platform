@@ -1,48 +1,68 @@
 from database.connection import get_connection
+import logging
 
-def load_data(df):
-    """ Load transformed data into MySQL."""
+logger = logging.getLogger(__name__)
 
+
+def load_wpi_data(df):
     if df.empty:
-        raise ValueError("Dataframe is empty")
+        print("No WPI data to load.")
+        return
 
-    connection = get_connection()
+    conn = get_connection()
+    cursor = conn.cursor()
 
-    cursor = connection.cursor()
+    sql = """
 
-    query = """
-    INSERT INTO wpi_primary_articles
-    (
-        Commodity,
-        Commodity_Code,
-        Weight,
-        Month,
-        WPI
-    )
-    VALUES
-    (%s,%s,%s,%s,%s)
-    
-    ON DUPLICATE KEY UPDATE
-    
-    Commodity = VALUES(Commodity),
-    Weight = VALUES(Weight),
-    WPI = VALUES(WPI)
-    """
+    INSERT INTO fact_wpi(
 
-    data = list(
-        df[
-            [ "Commodity",
-              "Commodity_Code",
-              "Weight",
-              "Month",
-              "WPI"
-            ]
-        ].itertuples(index=False, name=None)
+             year,
+             month,
+             month_number,
+             major_group,
+             group_name,
+             sub_group,
+             sub_sub_group,
+             item,
+             index_value
+        )
 
-    )
-    cursor.executemany(query, data)
-    connection.commit()
+       VALUES(
+            %s,%s,%s,%s,%s,
+            %s,%s,%s,%s
+       )
 
-    cursor.close()
-    connection.close()
+       ON DUPLICATE KEY UPDATE 
+
+            index_value = VALUES(index_value);
+      """
+
+    columns = [
+        "year",
+        "month",
+        "month_number",
+        "major_group",
+        "group_name",
+        "sub_group",
+        "sub_sub_group",
+        "item",
+        "index_value"
+    ]
+
+    try:
+        rows = list(df[columns].itertuples(index=False, name=None))
+
+        cursor.executemany(sql, rows)
+
+        conn.commit()
+
+        logger.info(
+            "%d WPI rows loaded.",
+            cursor.rowcount,
+        )
+
+    finally:
+
+        cursor.close()
+        conn.close()
 

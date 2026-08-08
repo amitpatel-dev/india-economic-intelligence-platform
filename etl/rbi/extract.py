@@ -1,7 +1,8 @@
 """
-    Indicator 1 – Direction of Foreign Trade – Rupees
+Generic extractor for RBI datasets.
 """
 
+from __future__ import annotations
 
 import logging
 
@@ -10,58 +11,119 @@ import pandas as pd
 from sources.esankhyiki.rbi import (
     fetch_rbi_data,
     get_latest_rbi_year,
+    get_rbi_years,
 )
 
 logger = logging.getLogger(__name__)
 
+
 def extract_rbi_data(
-        indicator_code: int,
-        sub_indicator_code: int,
-        year: str | None = None,
+    indicator_code: int,
+    sub_indicator_code: int,
+    year: str | None = None,
+    historical: bool = False,
 ) -> pd.DataFrame:
     """
-    Extract RBI data for the latest available financial year.
+    Extract RBI dataset.
 
     Parameters
     ----------
     indicator_code : int
-    RBI indicator code obtained from the eSankhyiki metadata.
+        RBI indicator code.
 
     sub_indicator_code : int
-    RBI sub-indicator code obtained from the metadata.
+        RBI sub-indicator code.
 
     year : str, optional
-    Financial year. If None, the latest available year is used.
+        Financial year to fetch.
+
+    historical : bool, default=False
+        If True, fetch all available years.
 
     Returns
     -------
     pandas.DataFrame
-        Combined RBI data.
+        Raw RBI data.
     """
 
-    if year is None:
-        year = get_latest_rbi_year(
+    if historical:
+
+        years = get_rbi_years(
             indicator_code=indicator_code,
             sub_indicator_code=sub_indicator_code,
         )
 
+    else:
+
+        if year is None:
+
+            year = get_latest_rbi_year(
+                indicator_code=indicator_code,
+                sub_indicator_code=sub_indicator_code,
+            )
+
+        years = [year]
+
     logger.info(
-        "Using RBI financial year: %s",
-        year,
+        "Extracting RBI data for %d year(s).",
+        len(years),
     )
 
-    df = fetch_rbi_data(
-        indicator_code=indicator_code,
-        sub_indicator_code=sub_indicator_code,
-        year=year,
-    )
+    all_data: list[pd.DataFrame] = []
 
-    if df.empty:
+    for year in years:
+
+        logger.info(
+            "Fetching RBI data for %s",
+            year,
+        )
+
+        df = fetch_rbi_data(
+            indicator_code=indicator_code,
+            sub_indicator_code=sub_indicator_code,
+            year=year,
+        )
+
+        if not df.empty:
+            all_data.append(df)
+
+    if not all_data:
+
         logger.warning(
             "No RBI data returned."
         )
 
+        return pd.DataFrame()
+
+    df = pd.concat(
+        all_data,
+        ignore_index=True,
+    )
+
+    logger.info(
+        "Successfully extracted %d records.",
+        len(df),
+    )
+
     return df
 
+# df = extract_rbi_data(
+#     indicator_code=1,
+#     sub_indicator_code=12,
+#     historical=False,
+# )
+#
+# print(df.columns.tolist())
+# print(df.dtypes)
+# print(df.head())
+# print(df.shape)
 
+df = extract_rbi_data(
+    indicator_code=1,
+    sub_indicator_code=13,
+)
 
+print(df.columns.tolist())
+print(df.dtypes)
+print(df.head())
+print(df.shape)

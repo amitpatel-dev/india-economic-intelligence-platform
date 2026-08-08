@@ -1,6 +1,6 @@
 from database.connection import get_connection
 
-def load(df):
+def load_cpi_data(df):
 
     conn = get_connection()
     cursor = conn.cursor()

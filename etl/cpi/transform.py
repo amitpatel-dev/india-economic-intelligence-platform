@@ -15,7 +15,7 @@ month_map = {
     "December": 12,
 }
 
-def transform(df: pd.DataFrame) -> pd.DataFrame:
+def transform_cpi_data(df: pd.DataFrame) -> pd.DataFrame:
     """
     Clean and prepare CPI data for loading.
     """
@@ -43,6 +43,8 @@ def transform(df: pd.DataFrame) -> pd.DataFrame:
         "code": "division_code",
         "index": "cpi_index"
     })
+
+
 
     # Remove duplicates rows
     df = df.drop_duplicates()

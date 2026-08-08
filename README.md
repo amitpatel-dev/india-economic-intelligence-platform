@@ -1,5 +1,5 @@
-🚀 Version 1.0 Released
-# 📈 🇮🇳 India Economic Intelligence Platform (v1.0)
+
+# 📈 🇮🇳 India Economic Intelligence Platform
 
 ![Project](https://img.shields.io/badge/Project-India%20Economic%20Intelligence%20Platform-0A66C2)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -64,7 +64,10 @@ Power BI dashboards for economic insights.
                    Government Data Sources
               ┌────────────────────────────────┐
               │  data.gov.in                   │
+              │        └── WPI                 │
               │  eSankhyiki                    │
+              │       ├── CPI                  │
+              │       └── IIP                  │
               └───────────────┬────────────────┘
                               │
                      Source Connectors
@@ -75,11 +78,11 @@ Power BI dashboards for economic insights.
                               │
                       ETL Processing Layer
                               │
-          ┌───────────────────┴───────────────────┐
-          │                                       │
-      WPI Pipeline                           CPI Pipeline
-          │                                       │
-          └───────────────────┬───────────────────┘
+          ┌───────────────────┴──────────────────┐
+          │                   │                  │
+      WPI Pipeline      IIP Pipeline         CPI Pipeline
+          │                                      │
+          └───────────────────┬──────────────────┘
                               │
                         MySQL Database
                               │
@@ -106,6 +109,10 @@ India-Economic-Intelligence-Platform/
         ├── transform.py
         └── load.py
     ├── cpi/
+        ├── extract.py
+        ├── transform.py
+        └── load.py
+    ├── iip/
         ├── extract.py
         ├── transform.py
         └── load.py
@@ -160,16 +167,11 @@ India-Economic-Intelligence-Platform/
 - **Purpose:** Analyze consumer inflation across states, sectors, divisions, groups,
     classes, and items.
 
-### Initial release of the India Economic Intelligence Platform.
+---
 
-✔ WPI ETL Pipeline
-✔ CPI ETL Pipeline
-✔ Modular Project Architecture
-✔ MySQL Integration
-✔ Documentation
-
-## 🔨 Next Update:
-- Additional economic datasets
-- Advanced SQL analytics
-- Exploratory Data Analysis (EDA)
-- Power BI dashboards
+### Index of Industrial Production (IIP)
+- **Source:**  eSankhyiki
+- **Provider:**  Ministry of Statistics and Programme Implementation,  Ministry of Commerce and Industry.
+- **Method:** REST API
+- **Purpose:**
+- 
