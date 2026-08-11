@@ -88,8 +88,3 @@ def extract_wpi(
     return result
 
 
-raw = extract_wpi()
-
-print(raw.shape)
-print(raw["year"].min(), raw["year"].max())
-print(raw["month"].unique())

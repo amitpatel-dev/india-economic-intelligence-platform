@@ -30,28 +30,58 @@ Modules:
 - auth.py (or client.py)
 - exceptions.py
 - wpi.py
+# Not in current version.
 
 ### eSankhyiki
 
-Responsible for retrieving CPI data.
+Responsible for retrieving  data.
 
 Modules:
 
 - cpi.py
+- wpi.py
+- iip.py
+- nas.py
+- rbi.py
 
 ## ETL Layer
 
 Each dataset has an independent ETL pipeline.
+    Extract
+      ↓
+    Transform
+      ↓
+    Load
 
-### WPI
+### Current pipeline areas include:
+
+etl/
+├── cpi/
+├── iip/
+├── nas/
+├── rbi/
+└── wpi/
 
 Extract → Transform → Load
+### The RBI layer is further divided into dataset-specific pipelines.
+etl/rbi/
+├── bop_component/
+├── bop_india/
+├── foreign_trade/
+├── forex_reserve/
+└── trade/
 
-### CPI
+## Configuration
+Location - config/
 
-Extract → Transform → Load
+The configuration layer stores reusable project configuration.
+Examples include:
+config/
+  ├── schemas.py
+  └── rbi_indicators.py
 
 ## Database Layer
+Location - Database/
 
 Responsible for:
 
@@ -70,3 +100,21 @@ New datasets can be added by creating:
 - source connector
 - ETL pipeline
 - database schema
+- Idempotent loading
+- Pagination
+
+### Logging
+
+The platform uses Python's standard logging framework.
+
+Logging is used for:
+
+ ● Pipeline start/end
+ ● Extraction progress
+ ● API errors
+ ● Empty responses
+ ● Transformation results
+ ● Database loading
+ ● Exceptions
+
+Production ETL modules avoid ad-hoc print() statements and use centralized logging instead.

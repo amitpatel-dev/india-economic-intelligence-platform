@@ -107,23 +107,4 @@ def extract_rbi_data(
 
     return df
 
-# df = extract_rbi_data(
-#     indicator_code=1,
-#     sub_indicator_code=12,
-#     historical=False,
-# )
-#
-# print(df.columns.tolist())
-# print(df.dtypes)
-# print(df.head())
-# print(df.shape)
 
-df = extract_rbi_data(
-    indicator_code=1,
-    sub_indicator_code=13,
-)
-
-print(df.columns.tolist())
-print(df.dtypes)
-print(df.head())
-print(df.shape)

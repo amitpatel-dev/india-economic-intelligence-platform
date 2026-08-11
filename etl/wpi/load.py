@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 
 def load_wpi_data(df):
     if df.empty:
-        print("No WPI data to load.")
+        logger.warning("No WPI data to load.")
         return
 
     conn = get_connection()

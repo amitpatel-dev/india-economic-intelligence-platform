@@ -10,11 +10,18 @@ from database.schema import (
     create_iip_table,
     create_rbi_trade_table,
     create_rbi_foreign_trade_table,
+    create_rbi_bop_table,
+    create_rbi_forex_reserve_table,
+    create_rbi_bop_components_table,
+    create_nas_table,
 )
 
 from config.rbi_indicators import (
     RBI_TRADE_INDICATORS,
     RBI_FOREIGN_TRADE,
+    RBI_BOP_INDICATORS,
+    RBI_FOREX_INDICATORS,
+    RBI_BOP_COMPONENT_INDICATORS,
 )
 
 #  WPI data modules imports.
@@ -23,7 +30,7 @@ from etl.wpi.transform import transform_wpi_data
 from etl.wpi.load import load_wpi_data
 
 # CPI data modules imports.
-from etl.cpi.extract import extract_cpi
+from etl.cpi.extract import extract_cpi_data
 from etl.cpi.transform import transform_cpi_data
 from etl.cpi.load import load_cpi_data
 
@@ -48,6 +55,28 @@ from etl.rbi.foreign_trade.transform import (
 from etl.rbi.foreign_trade.load import (
     load_rbi_foreign_trade_data,
 )
+
+# RBI Balance of Payment module.
+from etl.rbi.bop_india.transform import transform_rbi_bop_data
+from etl.rbi.bop_india.load import load_rbi_bop_data
+
+# RBI Forex Reserve Module.
+from etl.rbi.forex_reserve.transform import (
+    transform_rbi_forex_reserve_data,
+)
+from etl.rbi.forex_reserve.load import (
+    load_rbi_forex_reserve_data,
+)
+
+# RBI BOP Component Module.
+from etl.rbi.bop_component.transform import transform_rbi_bop_components_data
+from etl.rbi.bop_component.load import load_rbi_bop_components_data
+
+# RBI NAS Module.
+from etl.nas.extract import extract_nas_data
+from etl.nas.transform import transform_nas_data
+from etl.nas.load import load_nas_data
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -75,25 +104,95 @@ def run_wpi_pipeline():
 
     logger.info("WPI ETL pipeline completed successfully")
 
+def run_cpi_pipeline() -> None:
+    """
+    Run the complete CPI ETL pipeline.
 
-def run_cpi_pipeline():
+    Flow:
+        Extract → Transform → Load
+    """
 
-    logger.info("starting the CPI ETL pipeline...")
+    logger.info(
+        "Starting CPI ETL pipeline."
+    )
 
-    logger.info("Extracting CPI data...")
-    raw_data = extract_cpi()
+    try:
 
-    logger.info("Transforming CPI data...")
+        # -------------------------------------------------
+        # Create database table
+        # -------------------------------------------------
 
-    cleaned_data = transform_cpi_data(raw_data)
+        create_cpi_table()
 
-    logger.info("Creating CPI database table...")
-    create_cpi_table()
+        logger.info(
+            "CPI table verified successfully."
+        )
 
-    logger.info("Loading CPI data into MySQL...")
-    load_cpi_data(cleaned_data)
+        # -------------------------------------------------
+        # Extract
+        # -------------------------------------------------
 
-    logger.info("CPI ETL pipeline completed successfully")
+        raw_data = extract_cpi_data(
+            start_year=2025,
+            end_year=2025,
+            base_year=2024,
+            series="Current",
+        )
+
+        if raw_data.empty:
+
+            logger.warning(
+                "No CPI data extracted. "
+                "Skipping transformation and loading."
+            )
+
+            return
+
+        logger.info(
+            "CPI extraction completed: %d rows.",
+            len(raw_data),
+        )
+
+        # -------------------------------------------------
+        # Transform
+        # -------------------------------------------------
+
+        cleaned_data = transform_cpi_data(
+            raw_data
+        )
+
+        if cleaned_data.empty:
+
+            logger.warning(
+                "No CPI data remaining after transformation."
+            )
+
+            return
+
+        logger.info(
+            "CPI transformation completed: %d rows.",
+            len(cleaned_data),
+        )
+
+        # -------------------------------------------------
+        # Load
+        # -------------------------------------------------
+
+        load_cpi_data(
+            cleaned_data
+        )
+
+        logger.info(
+            "CPI ETL pipeline completed successfully."
+        )
+
+    except Exception:
+
+        logger.exception(
+            "CPI ETL pipeline failed."
+        )
+
+        raise
 
 
 def run_iip_pipeline():
@@ -214,6 +313,242 @@ def run_rbi_foreign_trade_pipeline() -> None:
         "completed successfully."
     )
 
+def run_rbi_bop_pipeline():
+    """
+    Run RBI India's Overall Balance of Payments ETL pipeline.
+    """
+
+    logger.info(
+        "Starting RBI BOP ETL pipeline..."
+    )
+
+    # -------------------------
+    # Create target table
+    # -------------------------
+
+    create_rbi_bop_table()
+
+    # -------------------------
+    # Extract → Transform → Load
+    # -------------------------
+
+    for indicator_code, sub_indicator_code in RBI_BOP_INDICATORS:
+
+        logger.info(
+            "Processing RBI BOP indicator: %s",
+            sub_indicator_code,
+        )
+
+        raw_data = extract_rbi_data(
+            indicator_code=indicator_code,
+            sub_indicator_code=sub_indicator_code,
+            historical=True,
+        )
+
+        if raw_data.empty:
+            logger.warning(
+                "No data returned for RBI BOP indicator %s.",
+                sub_indicator_code,
+            )
+            continue
+
+        cleaned_data = transform_rbi_bop_data(
+            raw_data
+        )
+
+        load_rbi_bop_data(
+            cleaned_data
+        )
+
+    logger.info(
+        "RBI BOP ETL pipeline completed successfully."
+    )
+
+
+def run_rbi_forex_reserve_pipeline():
+    """
+    Run RBI Foreign Exchange Reserve ETL pipeline.
+    """
+
+    logger.info(
+        "Starting RBI Forex Reserve ETL pipeline..."
+    )
+
+    # -------------------------
+    # Create target table
+    # -------------------------
+
+    create_rbi_forex_reserve_table()
+
+    # -------------------------
+    # Extract → Transform → Load
+    # -------------------------
+
+    for indicator_code, sub_indicator_code in RBI_FOREX_INDICATORS:
+
+        logger.info(
+            "Processing RBI Forex Reserve "
+            "sub-indicator: %s",
+            sub_indicator_code,
+        )
+
+        raw_data = extract_rbi_data(
+            indicator_code=indicator_code,
+            sub_indicator_code=sub_indicator_code,
+            historical=True,
+        )
+
+        if raw_data.empty:
+
+            logger.warning(
+                "No Forex Reserve data returned "
+                "for sub-indicator %s.",
+                sub_indicator_code,
+            )
+
+            continue
+
+        cleaned_data = (
+            transform_rbi_forex_reserve_data(
+                raw_data
+            )
+        )
+
+        load_rbi_forex_reserve_data(
+            cleaned_data
+        )
+
+    logger.info(
+        "RBI Forex Reserve ETL pipeline "
+        "completed successfully."
+    )
+
+def run_rbi_bop_components_pipeline():
+    """
+    Run RBI Key Components of India's Balance of Payments ETL pipeline.
+    """
+
+    logger.info(
+        "Starting RBI BOP Components ETL pipeline..."
+    )
+
+    # -------------------------
+    # Create target table
+    # -------------------------
+
+    create_rbi_bop_components_table()
+
+    # -------------------------
+    # Extract → Transform → Load
+    # -------------------------
+
+    for indicator_code, sub_indicator_code in RBI_BOP_COMPONENT_INDICATORS:
+
+
+        logger.info(
+            "Processing RBI BOP Components "
+            "sub-indicator: %s",
+            sub_indicator_code,
+        )
+
+        raw_data = extract_rbi_data(
+            indicator_code=indicator_code,
+            sub_indicator_code=sub_indicator_code,
+            historical=True,
+        )
+
+        if raw_data.empty:
+            logger.warning(
+                "No BOP Components data returned "
+                "for sub-indicator %s.",
+                sub_indicator_code,
+            )
+            continue
+
+        cleaned_data = (
+            transform_rbi_bop_components_data(
+                raw_data
+            )
+        )
+
+        load_rbi_bop_components_data(
+            cleaned_data
+        )
+
+    logger.info(
+        "RBI BOP Components ETL pipeline "
+        "completed successfully."
+    )
+
+def run_nas_pipeline() -> None:
+    """
+    Run the NAS ETL pipeline.
+
+    Extracts Annual and Quarterly data for all
+    selected NAS indicators, transforms the data,
+    and loads it into MySQL.
+    """
+
+    logger.info(
+        "Starting NAS ETL pipeline."
+    )
+
+    # -----------------------------------------------------
+    # Create NAS table
+    # -----------------------------------------------------
+
+    create_nas_table()
+
+    # -----------------------------------------------------
+    # Extract
+    # -----------------------------------------------------
+
+    raw_data = extract_nas_data(
+        frequencies=[1, 2]
+    )
+
+    if raw_data.empty:
+        raise ValueError(
+            "No NAS data extracted."
+        )
+
+    logger.info(
+        "NAS extraction completed. "
+        "Raw rows: %d",
+        len(raw_data),
+    )
+
+    # -----------------------------------------------------
+    # Transform
+    # -----------------------------------------------------
+
+    cleaned_data = transform_nas_data(
+        raw_data
+    )
+
+    if cleaned_data.empty:
+        raise ValueError(
+            "No NAS data remaining after transformation."
+        )
+
+    logger.info(
+        "NAS transformation completed. "
+        "Cleaned rows: %d",
+        len(cleaned_data),
+    )
+
+    # -----------------------------------------------------
+    # Load
+    # -----------------------------------------------------
+
+    load_nas_data(
+        cleaned_data
+    )
+
+    logger.info(
+        "NAS ETL pipeline completed successfully."
+    )
+
 
 def main():
 
@@ -221,10 +556,14 @@ def main():
          logger.info("Starting India Economic Intelligence Platform ETL...")
 
          run_wpi_pipeline()
-         run_cpi_pipeline()
          run_iip_pipeline()
          run_rbi_trade_pipeline()
          run_rbi_foreign_trade_pipeline()
+         run_rbi_bop_pipeline()
+         run_rbi_forex_reserve_pipeline()
+         run_rbi_bop_components_pipeline()
+         run_nas_pipeline()
+         run_cpi_pipeline()
 
          logger.info("All ETL pipelines completed successfully!")
 

@@ -82,9 +82,6 @@ def transform_wpi_data(df: pd.DataFrame) -> pd.DataFrame:
 
     df["index_value"] = df["index_value"].astype("float")
 
-    for col in df.columns:
-        print(col, df[col].astype(str).str.len().max())
-
     # --------------------------------------------------
     # Column order
     # --------------------------------------------------
@@ -145,8 +142,6 @@ def transform_wpi_data(df: pd.DataFrame) -> pd.DataFrame:
             "item",
         ]
     ).sum()
-
-    print("Business key duplicates:", duplicates)
 
     # --------------------------------------------------
     # Missing value validation
