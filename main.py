@@ -35,7 +35,9 @@ from etl.cpi.transform import transform_cpi_data
 from etl.cpi.load import load_cpi_data
 
 # IIP data modules imports.
-from etl.iip.extract import extract_iip
+from etl.iip.extract import (
+    extract_iip_data,
+    extract_iip_annual_data,)
 from etl.iip.transform import transform_iip_data
 from etl.iip.load import load_iip_data
 
@@ -195,23 +197,183 @@ def run_cpi_pipeline() -> None:
         raise
 
 
-def run_iip_pipeline():
+def run_iip_pipeline() -> None:
+    """
+    Run the complete IIP ETL pipeline.
 
-    logger.info("starting the IIP ETL pipeline...")
+    Processes both Monthly and Annual IIP data.
 
-    logger.info("Extracting IIP data...")
-    raw_data = extract_iip()
+    Flow:
 
-    logger.info("Transforming IIP data...")
-    cleaned_data = transform_iip_data(raw_data)
+        Monthly:
+        Extract → Transform → Load
 
-    logger.info("Creating IIP database table...")
-    create_iip_table()
+        Annual:
+        Extract → Transform → Load
+    """
 
-    logger.info("Loading IIP data into MySQL...")
-    load_iip_data(cleaned_data)
+    logger.info(
+        "Starting IIP ETL pipeline."
+    )
 
-    logger.info("IIP ETL pipeline completed successfully")
+    try:
+
+        # -------------------------------------------------
+        # Create database table
+        # -------------------------------------------------
+
+        logger.info(
+            "Creating IIP database table..."
+        )
+
+        create_iip_table()
+
+        logger.info(
+            "IIP table verified successfully."
+        )
+
+        # =================================================
+        # MONTHLY IIP
+        # =================================================
+
+        logger.info(
+            "Starting Monthly IIP ETL..."
+        )
+
+        # -------------------------------------------------
+        # Extract
+        # -------------------------------------------------
+
+        monthly_raw = extract_iip_data()
+
+        if monthly_raw.empty:
+
+            logger.warning(
+                "No monthly IIP data extracted. "
+                "Skipping monthly IIP load."
+            )
+
+        else:
+
+            logger.info(
+                "Monthly IIP extraction completed: "
+                "%d rows.",
+                len(monthly_raw),
+            )
+
+            # -------------------------------------------------
+            # Transform
+            # -------------------------------------------------
+
+            monthly_cleaned = transform_iip_data(
+                monthly_raw,
+                frequency="Monthly",
+            )
+
+            if monthly_cleaned.empty:
+
+                logger.warning(
+                    "No monthly IIP data remaining "
+                    "after transformation."
+                )
+
+            else:
+
+                logger.info(
+                    "Monthly IIP transformation completed: "
+                    "%d rows.",
+                    len(monthly_cleaned),
+                )
+
+                # -------------------------------------------------
+                # Load
+                # -------------------------------------------------
+
+                load_iip_data(
+                    monthly_cleaned
+                )
+
+                logger.info(
+                    "Monthly IIP data loaded successfully."
+                )
+
+        # =================================================
+        # ANNUAL IIP
+        # =================================================
+
+        logger.info(
+            "Starting Annual IIP ETL..."
+        )
+
+        # -------------------------------------------------
+        # Extract
+        # -------------------------------------------------
+
+        annual_raw = extract_iip_annual_data()
+
+        if annual_raw.empty:
+
+            logger.warning(
+                "No annual IIP data extracted. "
+                "Skipping annual IIP load."
+            )
+
+        else:
+
+            logger.info(
+                "Annual IIP extraction completed: "
+                "%d rows.",
+                len(annual_raw),
+            )
+
+            # -------------------------------------------------
+            # Transform
+            # -------------------------------------------------
+
+            annual_cleaned = transform_iip_data(
+                annual_raw,
+                frequency="Annual",
+            )
+
+            if annual_cleaned.empty:
+
+                logger.warning(
+                    "No annual IIP data remaining "
+                    "after transformation."
+                )
+
+            else:
+
+                logger.info(
+                    "Annual IIP transformation completed: "
+                    "%d rows.",
+                    len(annual_cleaned),
+                )
+
+                # -------------------------------------------------
+                # Load
+                # -------------------------------------------------
+
+                load_iip_data(
+                    annual_cleaned
+                )
+
+                logger.info(
+                    "Annual IIP data loaded successfully."
+                )
+
+        logger.info(
+            "IIP ETL pipeline completed successfully."
+        )
+
+    except Exception:
+
+        logger.exception(
+            "IIP ETL pipeline failed."
+        )
+
+        raise
+
 
 def run_rbi_trade_pipeline() -> None:
     """

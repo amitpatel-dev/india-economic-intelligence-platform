@@ -5,45 +5,46 @@ logger = logging.getLogger(__name__)
 
 
 def create_iip_table():
-
-    """Create IIP table if it doesn't exist."""
+    """Create IIP fact table if it doesn't exist."""
 
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
-    CREATE TABLE IF NOT EXISTS fact_iip (
-            id INT AUTO_INCREMENT PRIMARY KEY ,
-            
+        CREATE TABLE IF NOT EXISTS fact_iip (
+
+            id INT AUTO_INCREMENT PRIMARY KEY,
+
             base_year VARCHAR(20) NOT NULL,
-            
-            year SMALLINT NOT NULL,
-            
-            month VARCHAR(20) NOT NULL,
-            month_number TINYINT NOT NULL,
-            
+
+            frequency VARCHAR(20) NOT NULL,
+
+            year VARCHAR(10) NOT NULL,
+
+            month VARCHAR(20) NULL,
+
+            month_number TINYINT NULL,
+
             type VARCHAR(100) NOT NULL,
-            
+
             category VARCHAR(100) NOT NULL,
-            
-            sub_category VARCHAR(255),
-            
+
+            sub_category VARCHAR(255) NULL,
+
             index_value DECIMAL(10,2),
-            
+
             growth_rate DECIMAL(10,2),
             
+            record_key CHAR(64) NOT NULL,
+
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            
-            UNIQUE KEY uq_iip (
-                base_year,
-                year,
-                month,
-                type,
-                category,
-                sub_category
-               
+
+            UNIQUE KEY uq_iip_record_key (
+               record_key
             ),
-            
+
+            INDEX idx_frequency (frequency),
+
             INDEX idx_year (year),
 
             INDEX idx_month (month_number),
@@ -51,13 +52,16 @@ def create_iip_table():
             INDEX idx_category (category),
 
             INDEX idx_type (type)
-     )
-     """)
+
+        )
+    """)
 
     connection.commit()
+
     cursor.close()
     connection.close()
-    logger.info("✓ fact_cpi table ready.")
+
+    logger.info("✓ fact_iip table ready.")
 
 
 def create_wpi_table():
